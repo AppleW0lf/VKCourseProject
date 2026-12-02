@@ -19,7 +19,7 @@ class AppRepositoryImpl @Inject constructor( private val api: AppApi) : AppRepos
         return api.getCatalog().take(9).map { it.toDomain() }
     }
 
-    suspend fun getAppDetails(id: Int): AppItem {
+    suspend fun getAppDetails(id: String): AppItem {
         return api.getAppDetails(id).toDomain()
     }
     override suspend fun loadRatingsSequentially(ids: List<String>): Map<String, Float> {

@@ -10,7 +10,9 @@ data class AppItem(
     val ageRestriction: String = "0+",
     val size: String = "100 MB",
     val fullDescription: String = "Подробное описание отсутствует.",
-    val rating: Float? = null
+    val rating: Float? = null,
+
+    val isInWishlist: Boolean = false
 )
 
 val sampleApps = listOf(

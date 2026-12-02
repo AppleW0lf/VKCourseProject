@@ -1,7 +1,9 @@
 package com.example.vkcourseproject.presentation
 
+import android.util.Log
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.example.vkcourseproject.domain.AppDetailsRepository
 import com.example.vkcourseproject.domain.AppItem
 import com.example.vkcourseproject.domain.AppRepository
 import dagger.hilt.android.lifecycle.HiltViewModel
@@ -10,13 +12,15 @@ import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.catch
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import javax.inject.Inject
 
 @HiltViewModel
 class AppDetailsViewModel @Inject constructor(
-    private val repository: AppRepository
+    private val repository: AppRepository,
+    private val appDetailsRepository: AppDetailsRepository
 ) : ViewModel() {
 
     private val _state = MutableStateFlow<AppDetailsState>(AppDetailsState.Loading)
@@ -25,17 +29,54 @@ class AppDetailsViewModel @Inject constructor(
     private val _showcaseApps = MutableStateFlow<List<AppItem>>(emptyList())
     val showcaseApps: StateFlow<List<AppItem>> = _showcaseApps.asStateFlow()
     private var installJob: Job? = null
+    private var currentAppId: String = ""
     fun loadData(appId: String) {
+        currentAppId = appId
+        viewModelScope.launch {
+            appDetailsRepository.fetchAndSaveAppDetails(appId)
+        }
+        observeAppDetails(appId)
+        loadShowcase()
+    }
+
+    private fun observeAppDetails(appId: String) {
+        viewModelScope.launch {
+            appDetailsRepository.observeAppDetails(appId)
+                .catch { _state.value = AppDetailsState.Error("Ошибка БД")
+                    Log.e("AppDetailsVM", "Flow error: ${it.message}")}
+                .collect { appItem ->
+                    Log.d("AppDetailsVM", "Collected item: $appItem")
+                    if (appItem != null) {
+
+                        val currentState = _state.value
+                        val currentInstallState = (currentState as? AppDetailsState.Content)?.installState ?: InstallState.NotInstalled
+                        val currentShowcase = (currentState as? AppDetailsState.Content)?.showcaseApps ?: emptyList()
+
+                        _state.value = AppDetailsState.Content(
+                            app = appItem,
+                            showcaseApps = currentShowcase,
+                            installState = currentInstallState
+                        )
+                    }
+                    else Log.w("AppDetailsVM", "AppItem is null for id: $appId")
+                }
+        }
+    }
+    private fun loadShowcase() {
         viewModelScope.launch {
             try {
-                _state.value = AppDetailsState.Loading
-                val apps = repository.getApps()
-                val app = apps.find { it.id == appId } ?: throw Exception("App not found")
                 val showcase = repository.getShowcaseApps()
-                _state.value = AppDetailsState.Content(app = app, showcaseApps = showcase)
+                _state.update { current ->
+                    if (current is AppDetailsState.Content) current.copy(showcaseApps = showcase) else current
+                }
             } catch (e: Exception) {
-                _state.value = AppDetailsState.Error(e.message ?: "Unknown error")
             }
+        }
+    }
+
+    fun toggleWishlist() {
+        viewModelScope.launch {
+            appDetailsRepository.toggleWishlist(currentAppId)
         }
     }
     fun onInstallClick() {

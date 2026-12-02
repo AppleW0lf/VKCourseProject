@@ -18,12 +18,11 @@ data class CatalogResponseDto(
 data class AppDetailsResponseDto(
     @SerializedName("id") val id: String,
     @SerializedName("name") val name: String,
-    @SerializedName("description") val description: String?,
-    @SerializedName("category") val category: String?,
-    @SerializedName("icon") val icon: String?,
     @SerializedName("developer") val developer: String?,
-    @SerializedName("age_restriction") val ageRestriction: String?,
-    @SerializedName("size") val size: String?,
-    @SerializedName("full_description") val fullDescription: String?,
-    @SerializedName("rating") val rating: Float?
+    @SerializedName("category") val category: String?,
+    @SerializedName("ageRating") val ageRating: Int?,
+    @SerializedName("size") val size: Double?,
+    @SerializedName("iconUrl") val iconUrl: String?,
+    @SerializedName("description") val description: String?,
+    @SerializedName("screenshotUrlList") val screenshots: List<String>?
 )

@@ -10,8 +10,8 @@ interface AppApi {
     @GET("catalog")
     suspend fun getCatalog(): List<CatalogResponseDto>
 
-    @GET("{id}")
-    suspend fun getAppDetails(@Path("id") id: Int): AppDetailsResponseDto
+    @GET("catalog/{id}")
+    suspend fun getAppDetails(@Path("id") id: String): AppDetailsResponseDto
 
     suspend fun getRating(id: String): Float {
         delay(3500)

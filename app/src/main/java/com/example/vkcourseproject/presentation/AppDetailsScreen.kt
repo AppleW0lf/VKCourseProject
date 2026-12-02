@@ -20,6 +20,8 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
+import androidx.compose.material.icons.filled.Favorite
+import androidx.compose.material.icons.filled.FavoriteBorder
 import androidx.compose.material3.Button
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ExperimentalMaterial3Api
@@ -78,6 +80,7 @@ fun AppDetailsScreen(
                 onBackClick = onBackClick,
                 onShowcaseAppClick = onShowcaseAppClick,
                 onInstallClick = { viewModel.onInstallClick() },
+                onWishlistClick = { viewModel.toggleWishlist() },
                 modifier = modifier
             )
         }
@@ -92,6 +95,7 @@ private fun AppDetailsContent(
     onBackClick: () -> Unit,
     onShowcaseAppClick: (AppItem) -> Unit,
     onInstallClick: () -> Unit,
+    onWishlistClick: () -> Unit,
     modifier: Modifier
 ) {
     val app = state.app
@@ -104,6 +108,15 @@ private fun AppDetailsContent(
                 navigationIcon = {
                     IconButton(onClick = onBackClick) {
                         Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "Назад")
+                    }
+                },
+                actions = {
+                    IconButton(onClick = onWishlistClick) {
+                        Icon(
+                            imageVector = if (app.isInWishlist) Icons.Filled.Favorite else Icons.Filled.FavoriteBorder,
+                            contentDescription = "В избранное",
+                            tint = if (app.isInWishlist) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.onSurface
+                        )
                     }
                 },
                 colors = TopAppBarDefaults.topAppBarColors(
